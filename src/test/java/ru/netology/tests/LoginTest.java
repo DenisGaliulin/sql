@@ -1,26 +1,32 @@
 package ru.netology.tests;
 
 import com.codeborne.selenide.Configuration;
-import io.github.bonigarcia.wdm.WebDriverManager;
 import org.junit.jupiter.api.*;
 import ru.netology.data.DataHelper;
+import ru.netology.pages.DashboardPage;
 import ru.netology.pages.LoginPage;
+import ru.netology.pages.VerificationPage;
 import ru.netology.utils.DbUtils;
 
 import static com.codeborne.selenide.Selenide.open;
 
 public class LoginTest {
     LoginPage loginPage = new LoginPage();
+    VerificationPage verificationPage = new VerificationPage();
+    DashboardPage dashboardPage = new DashboardPage();
 
     @BeforeAll
-    static void setupDriver() {
-        WebDriverManager.chromedriver().setup();
+    static void setup() {
+        Configuration.browser = "chrome";
+    }
+
+    @AfterAll
+    static void teardown() {
+        DbUtils.clearData();
     }
 
     @BeforeEach
     void setUp() {
-        Configuration.browser = "chrome";
-        Configuration.headless = false;
         open("http://localhost:9999");
     }
 
@@ -31,8 +37,10 @@ public class LoginTest {
         loginPage.login(user.getLogin(), user.getPassword());
 
         String code = DbUtils.getVerificationCode();
-        System.out.println("Код из БД: " + code);
+        Assertions.assertNotNull(code);
 
-        loginPage.enterCode(code);
+        verificationPage.enterCode(code);
+
+        dashboardPage.checkHeading("  Личный кабинет");
     }
 }
