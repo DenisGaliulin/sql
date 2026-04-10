@@ -11,9 +11,9 @@ import ru.netology.utils.DbUtils;
 import static com.codeborne.selenide.Selenide.open;
 
 public class LoginTest {
-    LoginPage loginPage = new LoginPage();
-    VerificationPage verificationPage = new VerificationPage();
-    DashboardPage dashboardPage = new DashboardPage();
+    LoginPage loginPage;
+    VerificationPage verificationPage;
+    DashboardPage dashboardPage;
 
     @BeforeAll
     static void setup() {
@@ -28,6 +28,7 @@ public class LoginTest {
     @BeforeEach
     void setUp() {
         open("http://localhost:9999");
+        loginPage = new LoginPage();
     }
 
     @Test
@@ -36,11 +37,13 @@ public class LoginTest {
 
         loginPage.login(user.getLogin(), user.getPassword());
 
+        verificationPage = new VerificationPage();
         String code = DbUtils.getVerificationCode();
         Assertions.assertNotNull(code);
 
         verificationPage.enterCode(code);
 
+        dashboardPage = new DashboardPage();
         dashboardPage.checkHeading("  Личный кабинет");
     }
 }
